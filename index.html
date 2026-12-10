@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Harvest Foundation | Cloud Enterprise ERP & Donor Portal</title>
+    <script src="https://tailwindcss.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://cloudflare.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif; }
+        .glass-nav { background: rgba(6, 78, 59, 0.96); backdrop-filter: blur(12px); }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-label-area, #printable-label-area * { visibility: visible; }
+            #printable-label-area { position: fixed; left: 0; top: 0; width: 100%; padding: 24px; background: white; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Executive Navigation Bar -->
+    <nav class="glass-nav text-white shadow-xl sticky top-0 z-50 border-b border-emerald-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-3">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-tr from-amber-400 to-amber-300 text-emerald-950 font-extrabold w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-md">NHF</div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight block leading-tight" data-i18n="orgName">New Harvest Foundation</span>
+                        <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-medium flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span data-i18n="orgSub">Cloud Live • Colombo 04</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="bg-emerald-950/90 p-1 rounded-xl flex text-xs sm:text-sm border border-emerald-800">
+                        <button onclick="switchMainView('website')" id="btn-view-website" class="px-3.5 py-1.5 rounded-lg font-semibold bg-amber-400 text-emerald-950 shadow-sm transition">
+                            🌐 <span data-i18n="navWebsite">Public Portal</span>
+                        </button>
+                        <button onclick="requestErpAccess()" id="btn-view-erp" class="px-3.5 py-1.5 rounded-lg font-semibold text-emerald-100 hover:text-white transition">
+                            🔐 <span data-i18n="navErp">Enterprise ERP</span>
+                        </button>
+                    </div>
+
+                    <button onclick="toggleCurrency()" id="curr-btn" class="bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/70 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300 transition">
+                        USD / LKR
+                    </button>
+
+                    <button onclick="toggleLanguage()" class="bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/70 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1 transition">
+                        <span>🌐</span>
+                        <span id="lang-label">සිංහල</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 1. PUBLIC EXECUTIVE PORTAL                 -->
+    <!-- ========================================== -->
+    <div id="view-website" class="block">
+        <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white py-20 px-4">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7">
+                    <div class="inline-flex items-center space-x-2 bg-emerald-800/60 border border-emerald-600/40 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-200 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span data-i18n="heroBadge">Cloud-Synced Humanitarian & Fellowship ERP • Sri Lanka</span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] mb-6" data-i18n="heroTitle">
+                        Empowering Communities & Connecting Global Partners
+                    </h1>
+                    <p class="text-emerald-100/90 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl" data-i18n="heroDesc">
+                        Headquartered in Colombo 04, New Harvest Foundation bridges international donors, local clergy, and community leaders through real-time audited philanthropy and nationwide care parcel logistics.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#donate-section" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-7 py-3.5 rounded-xl shadow-lg transition" data-i18n="btnDonateNow">Partner & Donate</a>
+                        <a href="#track-section" class="bg-white/10 hover:bg-white/15 text-white font-semibold px-7 py-3.5 rounded-xl border border-white/20 transition" data-i18n="btnTrackParcel">Verify Parcel Dispatch</a>
+                    </div>
+                </div>
+
+                <!-- Live Cloud Parcel Verification -->
+                <div id="track-section" class="lg:col-span-5 bg-white text-slate-800 p-7 sm:p-8 rounded-3xl shadow-2xl border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2.5">
+                            <span class="bg-emerald-100 text-emerald-800 p-2 rounded-xl text-xl">📦</span>
+                            <h2 class="text-xl font-bold text-slate-900" data-i18n="trackerTitle">Cloud Dispatch Verification</h2>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-md">PostgreSQL Live</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-5" data-i18n="trackerSub">
+                        Enter a Prompt Xpress or NHF waybill number (e.g., 444422733) to query our live cloud database.
+                    </p>
+                    <div class="flex gap-2.5 mb-5">
+                        <input type="text" id="public-track-input" value="444422733" placeholder="444422733" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600 font-mono text-sm bg-slate-50">
+                        <button onclick="publicTrackParcel()" class="bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-6 py-3 rounded-xl transition shadow-sm" data-i18n="btnSearch">Verify</button>
+                    </div>
+                    <div id="public-track-result" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-sm">Loading cloud records...</div>
+                </div>
+            </div>
+        </div>
+        <!-- Executive Impact Metrics Bar -->
+        <div class="bg-white border-b border-slate-200/80 py-8 px-4">
+            <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900">25 Districts</div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1" data-i18n="imp1">Island-wide Network</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900" id="pub-stat-parcels">1,450+</div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1" data-i18n="imp2">Care Parcels Dispatched</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900">PostgreSQL</div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1" data-i18n="imp3">Cloud Ledger Audit</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900">Colombo 04</div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-1" data-i18n="imp4">Central Logistics Hub</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Programs -->
+        <div class="max-w-7xl mx-auto py-16 px-4">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3" data-i18n="programsTitle">Strategic Outreach & Governance</h2>
+                <p class="text-slate-500 text-sm sm:text-base" data-i18n="programsSub">Registered Office: No. 5, Ridgeway Place, Bambalapitiya, Colombo 04, Sri Lanka</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded-xl flex items-center justify-center text-2xl mb-5">🤝</div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2" data-i18n="prog1Title">Clergy & Leadership Fellowship</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed" data-i18n="prog1Desc">Equipping and uniting pastors, regional coordinators, and community leaders across all 25 districts in Sri Lanka.</p>
+                </div>
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-800 border border-amber-200/60 rounded-xl flex items-center justify-center text-2xl mb-5">🎁</div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2" data-i18n="prog2Title">Partner & Supporter Gifting</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed" data-i18n="prog2Desc">Automated dispatch of appreciation gift boxes, literature, and seasonal care packages via tracked courier partners.</p>
+                </div>
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-teal-50 text-teal-800 border border-teal-200/60 rounded-xl flex items-center justify-center text-2xl mb-5">🌍</div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2" data-i18n="prog3Title">Humanitarian Relief & Welfare</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed" data-i18n="prog3Desc">Direct distribution of dry rations, educational kits, and family assistance with real-time cloud audit logging.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- International & Local Donation Portal + Instant PDF Receipt -->
+        <div id="donate-section" class="bg-slate-100 py-16 px-4 border-t border-slate-200">
+            <div class="max-w-3xl mx-auto bg-white p-8 sm:p-10 rounded-3xl shadow-lg border border-slate-200/80">
+                <div class="text-center mb-8">
+                    <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-1 rounded-full" data-i18n="liveSyncBadge">Supabase Cloud Ledger + Instant PDF Receipt</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3" data-i18n="donateTitle">International & Local Contributions</h2>
+                    <p class="text-sm text-slate-500 mt-1" data-i18n="donateSub">Contributions submitted below are saved directly to our Cloud Database and generate an official downloadable PDF receipt.</p>
+                </div>
+
+                <form onsubmit="submitPublicDonation(event)" class="grid sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblDonorName">Donor Name / Organization</label>
+                        <input type="text" id="pub-don-name" required placeholder="e.g., Global Grace Partners" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblPhone">Contact / WhatsApp</label>
+                        <input type="text" id="pub-don-phone" required placeholder="+1 555 019 2834 / 077..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblAmount">Contribution Amount (LKR)</label>
+                        <input type="number" id="pub-don-amount" required min="100" value="15000" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" data-i18n="lblPurpose">Designated Fund</label>
+                        <select id="pub-don-purpose" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="Partner Gift Dispatch Fund">Partner Gift Dispatch Fund</option>
+                            <option value="Community Relief & Rations">Community Relief & Rations</option>
+                            <option value="Clergy Fellowship Support">Clergy Fellowship Support</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 pt-2">
+                        <button type="submit" id="btn-pub-donate" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition" data-i18n="btnSubmitDonation">
+                            Record Contribution & Download PDF Receipt
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer class="bg-slate-950 text-slate-400 py-10 px-4 text-center text-xs">
+            <p class="font-bold text-slate-200 text-sm mb-1">New Harvest Foundation • Sri Lanka</p>
+            <p>No. 5, Ridgeway Place, Bambalapitiya, Colombo 04, Sri Lanka • Hotline: +94 70 746 1026</p>
+            <p class="mt-3 text-slate-500">Cloud Enterprise ERP Architecture • Powered by Supabase PostgreSQL</p>
+        </footer>
+    </div>
+    <!-- ========================================== -->
+    <!-- 2. EXECUTIVE ADMIN LOGIN MODAL             -->
+    <!-- ========================================== -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-emerald-900 text-amber-400 font-extrabold w-10 h-10 rounded-xl flex items-center justify-center">🔐</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900">Executive ERP Login</h3>
+                        <p class="text-xs text-slate-500">Authorized Personnel Only</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Admin Email</label>
+                    <input type="email" id="login-email" value="admin@nhf.lk" required class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Security Password</label>
+                    <input type="password" id="login-pass" value="NHF@2026" required class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900">
+                    <strong>Demo Credentials:</strong> <code>admin@nhf.lk</code> / <code>NHF@2026</code>
+                </div>
+                <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition">
+                    Authenticate & Enter ERP
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. CLOUD ENTERPRISE ERP SYSTEM VIEW        -->
+    <!-- ========================================== -->
+    <div id="view-erp" class="hidden min-h-screen bg-slate-100/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Top ERP Header & Actions -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold text-slate-900" data-i18n="erpHeader">Cloud Resource & Logistics ERP</h1>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Supabase Connected</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5" data-i18n="erpSub">Central Operations • No. 5, Ridgeway Place, Colombo 04</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="fetchCloudData()" class="bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition">
+                        🔄 Sync Cloud
+                    </button>
+                    <button onclick="exportFinancialCSV()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition">
+                        📥 <span data-i18n="btnExportCsv">Export Audit CSV</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3.5 py-2 rounded-xl text-xs font-bold transition">
+                        Lock ERP
+                    </button>
+                </div>
+            </div>
+
+            <!-- ERP Sub-Navigation Tabs -->
+            <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+                <button onclick="switchErpTab('dashboard')" id="tab-dashboard" class="erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-900 text-white shadow-sm transition">
+                    📊 <span data-i18n="tabDash">Executive Dashboard</span>
+                </button>
+                <button onclick="switchErpTab('dispatch')" id="tab-dispatch" class="erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    🚚 <span data-i18n="tabDispatch">Gift Dispatch & Labels</span>
+                </button>
+                <button onclick="switchErpTab('contacts')" id="tab-contacts" class="erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    👥 <span data-i18n="tabContacts">Partners & Friends (CRM)</span>
+                </button>
+                <button onclick="switchErpTab('inventory')" id="tab-inventory" class="erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    🎁 <span data-i18n="tabInventory">Gift Inventory</span>
+                </button>
+                <button onclick="switchErpTab('accounting')" id="tab-accounting" class="erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                    💰 <span data-i18n="tabAccounting">Financial Ledger</span>
+                </button>
+            </div>
+            <!-- TAB 1: EXECUTIVE DASHBOARD -->
+            <div id="erp-dashboard" class="erp-section">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="statFunds">Net Available Funds</p>
+                        <p class="text-2xl font-extrabold text-emerald-700 mt-1.5 font-mono" id="dash-net-funds">Rs. 0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="statDispatched">Total Parcels Dispatched</p>
+                        <p class="text-2xl font-extrabold text-slate-900 mt-1.5" id="dash-total-dispatches">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="statFriends">Active Partners & Friends</p>
+                        <p class="text-2xl font-extrabold text-blue-700 mt-1.5" id="dash-total-contacts">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="statStock">Gift Packs in Warehouse</p>
+                        <p class="text-2xl font-extrabold text-amber-600 mt-1.5" id="dash-total-stock">0</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+                            🎂 <span data-i18n="dashBirthdays">Upcoming Partner Milestones & Gift Alerts</span>
+                        </h3>
+                        <div id="dash-birthday-list" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+                            📦 <span data-i18n="dashRecentDispatch">Live Courier Consignment Feed</span>
+                        </h3>
+                        <div id="dash-recent-dispatches" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GIFT DISPATCH & COURIER LABELS -->
+            <div id="erp-dispatch" class="erp-section hidden">
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-lg mb-4 text-emerald-950" data-i18n="newDispatchTitle">Create Gift Dispatch</h3>
+                        <form onsubmit="createDispatch(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblSelectFriend">Select Recipient</label>
+                                <select id="disp-contact" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblSelectGift">Select Gift Package</label>
+                                <select id="disp-item" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblCourier">Logistics Partner</label>
+                                <select id="disp-courier" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                                    <option value="Prompt Xpress">Prompt Xpress</option>
+                                    <option value="Domex Courier">Domex Courier</option>
+                                    <option value="Certis Lanka">Certis Lanka</option>
+                                    <option value="DHL Express (Int'l)">DHL Express (Int'l)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblTracking">Waybill / Tracking Number</label>
+                                <input type="text" id="disp-tracking" required placeholder="e.g. 444422890" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblCoordPhone">Coordinator Hotline</label>
+                                <input type="text" id="disp-sender-phone" value="070 746 1026" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-sm transition" data-i18n="btnCreateDispatch">
+                                Dispatch to Cloud & Print Label
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+                        <h3 class="font-bold text-lg mb-4" data-i18n="dispatchLogTitle">Cloud Consignment & Dispatch Log</h3>
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-2" data-i18n="thTracking">Waybill #</th>
+                                    <th class="py-3 px-2" data-i18n="thReceiver">Recipient</th>
+                                    <th class="py-3 px-2" data-i18n="thGift">Gift Package</th>
+                                    <th class="py-3 px-2" data-i18n="thStatus">Status</th>
+                                    <th class="py-3 px-2 text-right" data-i18n="thActions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dispatch-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- TAB 3: PARTNERS & FRIENDS CRM -->
+            <div id="erp-contacts" class="erp-section hidden">
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-lg mb-4 text-emerald-950" data-i18n="addFriendTitle">Register Partner / Friend</h3>
+                        <form onsubmit="addContact(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblFullName">Full Name / Title</label>
+                                <input type="text" id="cont-name" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblPhone">Contact Number</label>
+                                <input type="text" id="cont-phone" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblAddress">Shipping Address</label>
+                                <textarea id="cont-address" rows="3" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblCategory">Category</label>
+                                    <select id="cont-group" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                                        <option value="Friend / Partner">Friend / Partner</option>
+                                        <option value="Clergy / Pastor">Clergy / Pastor</option>
+                                        <option value="Int'l Donor">Int'l Donor</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblBirthday">Milestone / B'day</label>
+                                    <input type="date" id="cont-bday" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-sm transition" data-i18n="btnSaveContact">
+                                Save to Cloud Directory
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+                        <h3 class="font-bold text-lg mb-4" data-i18n="friendDirectoryTitle">Global Partners & Friends Directory</h3>
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-2" data-i18n="thName">Name</th>
+                                    <th class="py-3 px-2" data-i18n="thPhone">Contact</th>
+                                    <th class="py-3 px-2" data-i18n="thAddress">Shipping Address</th>
+                                    <th class="py-3 px-2" data-i18n="thGroup">Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contacts-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: GIFT WAREHOUSE INVENTORY -->
+            <div id="erp-inventory" class="erp-section hidden">
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-lg mb-4 text-emerald-950" data-i18n="addStockTitle">Register Gift SKU</h3>
+                        <form onsubmit="addInventoryItem(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblItemName">Gift Package Title</label>
+                                <input type="text" id="inv-name" required placeholder="e.g. Executive Blessing Box" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblQty">Initial Stock Qty</label>
+                                <input type="number" id="inv-qty" required min="1" value="30" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblUnitCost">Unit Valuation (LKR)</label>
+                                <input type="number" id="inv-cost" required min="0" value="2500" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-sm transition" data-i18n="btnAddStock">
+                                Add to Cloud Warehouse
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+                        <h3 class="font-bold text-lg mb-4" data-i18n="invListTitle">Warehouse Gift Inventory</h3>
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-2" data-i18n="thItem">Gift Package</th>
+                                    <th class="py-3 px-2" data-i18n="thAvailable">In Stock</th>
+                                    <th class="py-3 px-2" data-i18n="thValue">Valuation</th>
+                                    <th class="py-3 px-2 text-right" data-i18n="thQuickRestock">Restock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: FINANCIAL AUDIT LEDGER -->
+            <div id="erp-accounting" class="erp-section hidden">
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-lg mb-4 text-emerald-950" data-i18n="recordTxTitle">Post Ledger Entry</h3>
+                        <form onsubmit="addTransaction(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblTxType">Entry Classification</label>
+                                <select id="tx-type" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                                    <option value="Income">Credit / Grant Inflow (Income)</option>
+                                    <option value="Expense">Debit / Program Outflow (Expense)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblDescription">Narration / Donor</label>
+                                <input type="text" id="tx-desc" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="lblAmount">Amount (LKR)</label>
+                                <input type="number" id="tx-amount" required min="1" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono">
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-sm transition" data-i18n="btnSaveTx">
+                                Post to Cloud Ledger
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+                        <h3 class="font-bold text-lg mb-4" data-i18n="ledgerTitle">Cloud Financial Audit Ledger (LKR / USD)</h3>
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 text-[11px] font-bold uppercase tracking-wider">
+                                    <th class="py-3 px-2" data-i18n="thDate">Date</th>
+                                    <th class="py-3 px-2" data-i18n="thDesc">Narration</th>
+                                    <th class="py-3 px-2" data-i18n="thType">Type</th>
+                                    <th class="py-3 px-2 text-right" data-i18n="thAmount">Amount</th>
+                                    <th class="py-3 px-2 text-right">Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accounting-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. WAYBILL LABEL PRINT MODAL               -->
+    <!-- ========================================== -->
+    <div id="label-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-4 no-print">
+                <h3 class="font-bold text-lg text-slate-900" data-i18n="modalLabelTitle">Official Courier Consignment Waybill</h3>
+                <button onclick="closeLabelModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+            </div>
+
+            <div id="printable-label-area" class="border-2 border-slate-900 p-6 bg-white">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="border border-slate-800 p-4 relative">
+                        <div class="bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-0.5 inline-block mb-2 uppercase tracking-wider" id="lbl-print-courier">
+                            PROMPT XP • 444422733
+                        </div>
+                        <p class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-1">Sender's address:</p>
+                        <p class="font-bold text-base text-slate-900">New Harvest Foundation,</p>
+                        <p class="text-sm">No. 5, Ridgeway Place, Colombo 4</p>
+                        <p class="text-sm">Bambalapitiya, Sri Lanka</p>
+                        <p class="mt-4 font-extrabold text-lg text-red-700 font-mono" id="lbl-print-sender-phone">070 746 1026</p>
+                    </div>
+                    <div class="border border-slate-800 p-4">
+                        <p class="font-bold text-xs uppercase tracking-wider text-slate-500 mb-1">Receiver's address:</p>
+                        <p class="font-bold text-base text-slate-900" id="lbl-print-rec-name">Anuruddha Y.</p>
+                        <p class="font-bold text-sm font-mono mb-2 text-emerald-900" id="lbl-print-rec-phone">074 251 0522</p>
+                        <p class="text-sm whitespace-pre-line leading-snug" id="lbl-print-rec-addr">51/8/1/1, Abanchigewatta,
+Kumaradasa Mawatha,
+Weliweriya, Matara.</p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-dashed border-slate-400 flex justify-between text-xs text-slate-600">
+                    <span>Package Contents: <strong id="lbl-print-item">Complimentary Gift Pack</strong></span>
+                    <span>Dispatch Date: <strong id="lbl-print-date">2026-12-10</strong></span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3 no-print">
+                <button onclick="closeLabelModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-50" data-i18n="btnClose">Close</button>
+                <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-bold hover:bg-emerald-800 flex items-center gap-2 shadow-md">
+                    🖨️ <span data-i18n="btnPrintNow">Print Waybill Label</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ========================================== -->
+    <!-- 5. SUPABASE CLOUD & PDF ENTERPRISE ENGINE  -->
+    <!-- ========================================== -->
+    <script>
+        // Supabase Cloud Database Configuration
+        const SUPABASE_URL = 'https://supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_2e5tBJRBbesFVurVDkxPAA_twfG2Zlt';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const translations = {
+            en: {
+                orgName: "New Harvest Foundation", orgSub: "Cloud Live • Colombo 04",
+                navWebsite: "Public Portal", navErp: "Enterprise ERP",
+                heroBadge: "Cloud-Synced Humanitarian & Fellowship ERP • Sri Lanka",
+                heroTitle: "Empowering Communities & Connecting Global Partners",
+                heroDesc: "Headquartered in Colombo 04, New Harvest Foundation bridges international donors, local clergy, and community leaders through real-time audited philanthropy and nationwide care parcel logistics.",
+                btnDonateNow: "Partner & Donate", btnTrackParcel: "Verify Parcel Dispatch",
+                trackerTitle: "Cloud Dispatch Verification",
+                trackerSub: "Enter a Prompt Xpress or NHF waybill number (e.g., 444422733) to query our live cloud database.",
+                btnSearch: "Verify", imp1: "Island-wide Network", imp2: "Care Parcels Dispatched",
+                imp3: "Cloud Ledger Audit", imp4: "Central Logistics Hub",
+                programsTitle: "Strategic Outreach & Governance",
+                programsSub: "Registered Office: No. 5, Ridgeway Place, Bambalapitiya, Colombo 04, Sri Lanka",
+                prog1Title: "Clergy & Leadership Fellowship", prog1Desc: "Equipping and uniting pastors, regional coordinators, and community leaders across all 25 districts in Sri Lanka.",
+                prog2Title: "Partner & Supporter Gifting", prog2Desc: "Automated dispatch of appreciation gift boxes, literature, and seasonal care packages via tracked courier partners.",
+                prog3Title: "Humanitarian Relief & Welfare", prog3Desc: "Direct distribution of dry rations, educational kits, and family assistance with real-time cloud audit logging.",
+                liveSyncBadge: "Supabase Cloud Ledger + Instant PDF Receipt", donateTitle: "International & Local Contributions",
+                donateSub: "Contributions submitted below are saved directly to our Cloud Database and generate an official downloadable PDF receipt.",
+                lblDonorName: "Donor Name / Organization", lblPhone: "Contact / WhatsApp", lblAmount: "Contribution Amount (LKR)",
+                lblPurpose: "Designated Fund", btnSubmitDonation: "Record Contribution & Download PDF Receipt",
+                erpHeader: "Cloud Resource & Logistics ERP", erpSub: "Central Operations • No. 5, Ridgeway Place, Colombo 04",
+                btnExportCsv: "Export Audit CSV", tabDash: "Executive Dashboard",
+                tabDispatch: "Gift Dispatch & Labels", tabContacts: "Partners & Friends (CRM)",
+                tabInventory: "Gift Inventory", tabAccounting: "Financial Ledger",
+                statFunds: "Net Available Funds", statDispatched: "Total Parcels Dispatched",
+                statFriends: "Active Partners & Friends", statStock: "Gift Packs in Warehouse",
+                dashBirthdays: "Upcoming Partner Milestones & Gift Alerts", dashRecentDispatch: "Live Courier Consignment Feed",
+                newDispatchTitle: "Create Gift Dispatch", lblSelectFriend: "Select Recipient",
+                lblSelectGift: "Select Gift Package", lblCourier: "Logistics Partner", lblTracking: "Waybill / Tracking Number",
+                lblCoordPhone: "Coordinator Hotline", btnCreateDispatch: "Dispatch to Cloud & Print Label",
+                dispatchLogTitle: "Cloud Consignment & Dispatch Log", thTracking: "Waybill #", thReceiver: "Recipient",
+                thGift: "Gift Package", thStatus: "Status", thActions: "Actions",
+                addFriendTitle: "Register Partner / Friend", lblFullName: "Full Name / Title", lblAddress: "Shipping Address",
+                lblCategory: "Category", lblBirthday: "Milestone / B'day", btnSaveContact: "Save to Cloud Directory",
+                friendDirectoryTitle: "Global Partners & Friends Directory", thName: "Name", thPhone: "Contact",
+                thAddress: "Shipping Address", thGroup: "Category", addStockTitle: "Register Gift SKU",
+                lblItemName: "Gift Package Title", lblQty: "Initial Stock Qty", lblUnitCost: "Unit Valuation (LKR)",
+                btnAddStock: "Add to Cloud Warehouse", invListTitle: "Warehouse Gift Inventory", thItem: "Gift Package",
+                thAvailable: "In Stock", thValue: "Valuation", thQuickRestock: "Restock",
+                recordTxTitle: "Post Ledger Entry", lblTxType: "Entry Classification",
+                lblDescription: "Narration / Donor", btnSaveTx: "Post to Cloud Ledger",
+                ledgerTitle: "Cloud Financial Audit Ledger (LKR / USD)", thDate: "Date", thDesc: "Narration",
+                thType: "Type", thAmount: "Amount", modalLabelTitle: "Official Courier Consignment Waybill",
+                btnClose: "Close", btnPrintNow: "Print Waybill Label"
+            },
+            si: {
+                orgName: "නිව් හාවස්ට් පදනම (NHF)", orgSub: "සජීවී Cloud පද්ධතිය • කොළඹ 04",
+                navWebsite: "වෙබ් අඩවිය", navErp: "ERP පද්ධතිය",
+                heroBadge: "ශ්‍රී ලංකාව පුරා ප්‍රජා සේවයේ නියුතු Cloud ERP පද්ධතිය",
+                heroTitle: "සෑම ප්‍රජාවක් වෙතම ආදරය, රැකවරණය සහ ආශිර්වාදය බෙදා දෙමු",
+                heroDesc: "කොළඹ 04 මූලස්ථානය කරගත් නිව් හාවස්ට් පදනම, දෙස් විදෙස් පරිත්‍යාගශීලීන්, පූජකවරුන් සහ හිතවතුන් සම්බන්ධ කරමින් විනිවිදභාවයෙන් යුතුව ප්‍රජා සත්කාර සහ තෑගි බෙදාහැරීම් සිදු කරයි.",
+                btnDonateNow: "පරිත්‍යාගයක් කරන්න", btnTrackParcel: "පාර්සලය පරීක්ෂා කරන්න",
+                trackerTitle: "තෑගි පාර්සල් පරීක්ෂාව",
+                trackerSub: "පාර්සලයේ තත්ත්වය බැලීමට Prompt Xpress ට්‍රැකින් අංකය ඇතුළත් කරන්න (උදා: 444422733).",
+                btnSearch: "පරීක්ෂා කරන්න", imp1: "දිවයින පුරා ජාලය", imp2: "බෙදාහැරි තෑගි පාර්සල්",
+                imp3: "Cloud ගිණුම් විගණනය", imp4: "ප්‍රධාන මෙහෙයුම් මධ්‍යස්ථානය",
+                programsTitle: "අපගේ ප්‍රධාන ක්‍රියාකාරකම්",
+                programsSub: "ලිපිනය: අංක 5, රිජ්වේ පෙදෙස, බම්බලපිටිය, කොළඹ 04",
+                prog1Title: "පූජකවරුන්ගේ සහ නායකයින්ගේ එකමුතුව", prog1Desc: "ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක 25 පුරා සිටින පූජකවරුන් සහ ප්‍රජා නායකයින් සම්බන්ධ කර ගනිමින් සහයෝගය දැක්වීම.",
+                prog2Title: "හිතවතුන්ට තෑගි පාර්සල් යැවීම", prog2Desc: "අපගේ හිතවතුන් වෙත විශේෂ අවස්ථාවලදී පොත්පත් සහ තෑගි පාර්සල් කුරියර් මගින් යැවීම.",
+                prog3Title: "ප්‍රජා සත්කාර සහ සහන සේවා", prog3Desc: "අවශ්‍යතා ඇති පවුල් වෙත වියළි ආහාර, පාසල් උපකරණ සහ සුබසාධන ආධාර ලබා දීම.",
+                liveSyncBadge: "Cloud දත්ත පද්ධතිය + ක්ෂණික PDF රිසිට්පත", donateTitle: "දෙස් විදෙස් පරිත්‍යාග",
+                donateSub: "මෙහි ඇතුළත් කරන පරිත්‍යාග ස්වයංක්‍රීයව Cloud පද්ධතියට එකතු වී නිල PDF රිසිට්පතක් ලබා දෙයි.",
+                lblDonorName: "ඔබේ නම / ආයතනය", lblPhone: "දුරකථන / WhatsApp අංකය", lblAmount: "මුදල (රුපියල්)",
+                lblPurpose: "පරිත්‍යාගයේ අරමුණ", btnSubmitDonation: "පරිත්‍යාගය තහවුරු කර PDF රිසිට්පත ගන්න",
+                erpHeader: "ප්‍රධාන Cloud පරිපාලන සහ ERP පද්ධතිය", erpSub: "ප්‍රධාන කාර්යාලය • අංක 5, රිජ්වේ පෙදෙස, කොළඹ 04",
+                btnExportCsv: "ගිණුම් වාර්තාව බාගන්න (CSV)", tabDash: "ප්‍රධාන පුවරුව",
+                tabDispatch: "තෑගි බෙදාහැරීම් සහ ලේබල්", tabContacts: "හිතවතුන්ගේ දත්ත (CRM)",
+                tabInventory: "තෑගි තොග පාලනය", tabAccounting: "පරිත්‍යාග සහ ගිණුම්",
+                statFunds: "පවතින මුළු අරමුදල්", statDispatched: "යවන ලද මුළු තෑගි",
+                statFriends: "ලියාපදිංචි හිතවතුන්", statStock: "ගබඩාවේ ඇති තෑගි",
+                dashBirthdays: "ඉදිරි උපන්දින සහ තෑගි සිහිකැඳවීම්", dashRecentDispatch: "මෑතකදී යවන ලද පාර්සල්",
+                newDispatchTitle: "නව තෑගි පාර්සලයක් සැකසීම", lblSelectFriend: "හිතවතා තෝරන්න",
+                lblSelectGift: "තෑගි භාණ්ඩය තෝරන්න", lblCourier: "කුරියර් සේවාව", lblTracking: "ට්‍රැකින් අංකය (Tracking #)",
+                lblCoordPhone: "සම්බන්ධීකාරක දුරකථන අංකය", btnCreateDispatch: "Cloud වෙත සුරකින්න සහ ලේබලය ගන්න",
+                dispatchLogTitle: "තෑගි පාර්සල් බෙදාහැරීමේ වාර්තාව", thTracking: "ට්‍රැකින් අංකය", thReceiver: "ලබන්නා",
+                thGift: "තෑගි භාණ්ඩය", thStatus: "තත්ත්වය", thActions: "ක්‍රියාමාර්ග",
+                addFriendTitle: "නව හිතවතෙකු ඇතුළත් කිරීම", lblFullName: "සම්පූර්ණ නම", lblAddress: "ලිපිනය",
+                lblCategory: "කාණ්ඩය", lblBirthday: "උපන්දිනය", btnSaveContact: "Cloud වෙත සුරකින්න",
+                friendDirectoryTitle: "හිතවතුන්ගේ නාමාවලිය", thName: "නම", thPhone: "දුරකථනය",
+                thAddress: "ලිපිනය", thGroup: "කාණ්ඩය", addStockTitle: "තෑගි තොග එකතු කිරීම",
+                lblItemName: "තෑගි භාණ්ඩයේ නම", lblQty: "ප්‍රමාණය", lblUnitCost: "ඒකක වටිනාකම (රු.)",
+                btnAddStock: "තොගයට එකතු කරන්න", invListTitle: "දැනට පවතින තෑගි තොග", thItem: "තෑගි භාණ්ඩය",
+                thAvailable: "ඉතිරි ප්‍රමාණය", thValue: "වටිනාකම", thQuickRestock: "තොග වැඩි කිරීම",
+                recordTxTitle: "ආදායම් / වියදම් සටහන් කිරීම", lblTxType: "ගනුදෙනු වර්ගය",
+                lblDescription: "විස්තරය / පරිත්‍යාගශීලියා", btnSaveTx: "වාර්තා කරන්න",
+                ledgerTitle: "මූල්‍ය වාර්තා (පරිත්‍යාග සහ වියදම්)", thDate: "දිනය", thDesc: "විස්තරය",
+                thType: "වර්ගය", thAmount: "මුදල", modalLabelTitle: "කුරියර් පාර්සල් ලිපින ලේබලය",
+                btnClose: "වසන්න", btnPrintNow: "ලේබලය Print කරන්න"
+            }
+        };
+        let currentLang = 'en';
+        let currentCurrency = 'LKR';
+        const USD_RATE = 300;
+        let isAuthenticated = false;
+
+        let appData = {
+            contacts: [],
+            inventory: [],
+            dispatches: [],
+            transactions: []
+        };
+
+        function formatMoney(lkrAmount) {
+            const num = Number(lkrAmount) || 0;
+            if (currentCurrency === 'USD') {
+                return '$' + (num / USD_RATE).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+            return 'Rs. ' + num.toLocaleString();
+        }
+
+        function toggleCurrency() {
+            currentCurrency = currentCurrency === 'LKR' ? 'USD' : 'LKR';
+            document.getElementById('curr-btn').innerText = currentCurrency === 'LKR' ? 'USD / LKR' : 'LKR / USD';
+            renderAll();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'si' : 'en';
+            document.getElementById('lang-label').innerText = currentLang === 'en' ? 'සිංහල' : 'English';
+            const dict = translations[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.innerText = dict[key];
+            });
+        }
+
+        // ==========================================
+        // SUPABASE CLOUD SYNC ENGINE
+        // ==========================================
+        async function fetchCloudData() {
+            try {
+                const [cRes, iRes, dRes, tRes] = await Promise.all([
+                    supabaseClient.from('contacts').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('inventory').select('*').order('id', { ascending: true }),
+                    supabaseClient.from('dispatches').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('transactions').select('*').order('id', { ascending: false })
+                ]);
+
+                if (cRes.data) appData.contacts = cRes.data;
+                if (iRes.data) appData.inventory = iRes.data;
+                if (dRes.data) appData.dispatches = dRes.data;
+                if (tRes.data) appData.transactions = tRes.data;
+
+                renderAll();
+                publicTrackParcel();
+            } catch (err) {
+                console.error("Cloud Sync Error:", err);
+            }
+        }
+
+        // ==========================================
+        // AUTHENTICATION & VIEW NAVIGATION
+        // ==========================================
+        function requestErpAccess() {
+            if (isAuthenticated) {
+                switchMainView('erp');
+            } else {
+                const modal = document.getElementById('login-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            if (email === 'admin@nhf.lk' && pass === 'NHF@2026') {
+                isAuthenticated = true;
+                closeLoginModal();
+                switchMainView('erp');
+            } else {
+                alert("Invalid credentials! Use admin@nhf.lk / NHF@2026");
+            }
+        }
+
+        function logoutAdmin() {
+            isAuthenticated = false;
+            switchMainView('website');
+        }
+
+        function switchMainView(view) {
+            const webEl = document.getElementById('view-website');
+            const erpEl = document.getElementById('view-erp');
+            const btnWeb = document.getElementById('btn-view-website');
+            const btnErp = document.getElementById('btn-view-erp');
+
+            if (view === 'website') {
+                webEl.classList.remove('hidden');
+                erpEl.classList.add('hidden');
+                btnWeb.className = "px-3.5 py-1.5 rounded-lg font-semibold bg-amber-400 text-emerald-950 shadow-sm transition";
+                btnErp.className = "px-3.5 py-1.5 rounded-lg font-semibold text-emerald-100 hover:text-white transition";
+            } else {
+                webEl.classList.add('hidden');
+                erpEl.classList.remove('hidden');
+                btnErp.className = "px-3.5 py-1.5 rounded-lg font-semibold bg-amber-400 text-emerald-950 shadow-sm transition";
+                btnWeb.className = "px-3.5 py-1.5 rounded-lg font-semibold text-emerald-100 hover:text-white transition";
+                fetchCloudData();
+            }
+        }
+
+        function switchErpTab(tabName) {
+            document.querySelectorAll('.erp-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`erp-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.erp-tab').forEach(btn => {
+                btn.className = "erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition";
+            });
+            document.getElementById(`tab-${tabName}`).className = "erp-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-900 text-white shadow-sm transition";
+        }
+
+        // ==========================================
+        // PUBLIC PORTAL & PDF RECEIPT GENERATOR
+        // ==========================================
+        function publicTrackParcel() {
+            const code = document.getElementById('public-track-input').value.trim().replace(/\s+/g, '');
+            const resultBox = document.getElementById('public-track-result');
+            const found = appData.dispatches.find(d => String(d.tracking).replace(/\s+/g, '') === code);
+
+            if (found) {
+                const contact = appData.contacts.find(c => c.id == found.contact_id) || { name: "Recipient" };
+                const item = appData.inventory.find(i => i.id == found.item_id) || { name: "Gift Parcel" };
+                resultBox.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-emerald-900">✅ Waybill #${found.tracking}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${found.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${found.status}</span>
+                    </div>
+                    <p class="text-slate-700 text-xs sm:text-sm"><strong>Carrier:</strong> ${found.courier}</p>
+                    <p class="text-slate-700 text-xs sm:text-sm"><strong>Recipient:</strong> ${contact.name}</p>
+                    <p class="text-slate-700 text-xs sm:text-sm"><strong>Consignment:</strong> ${item.name}</p>
+                    <p class="text-xs text-slate-400 mt-1.5">Dispatched Date: ${found.dispatch_date}</p>
+                `;
+            } else {
+                resultBox.innerHTML = `<p class="text-red-600 font-semibold text-xs sm:text-sm">❌ No cloud record found for waybill "${code}".</p>`;
+            }
+        }
+
+        function generateOfficialPdfReceipt(txId, donorName, amountLkr, purpose, dateStr) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const usdVal = (Number(amountLkr) / USD_RATE).toFixed(2);
+
+            // Header Banner
+            doc.setFillColor(6, 78, 59);
+            doc.rect(0, 0, 210, 42, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.text("NEW HARVEST FOUNDATION", 20, 20);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("No. 5, Ridgeway Place, Bambalapitiya, Colombo 04, Sri Lanka", 20, 28);
+            doc.text("Hotline: +94 70 746 1026  |  Cloud Verified Audit Receipt", 20, 34);
+
+            // Receipt Title
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("OFFICIAL CONTRIBUTION RECEIPT", 20, 60);
+
+            // Details Box
+            doc.setDrawColor(203, 213, 225);
+            doc.rect(20, 68, 170, 75);
+
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.text("Receipt Reference:", 28, 80);
+            doc.setFont("helvetica", "normal");
+            doc.text(`NHF-REC-${txId}`, 80, 80);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Date Issued:", 28, 92);
+            doc.setFont("helvetica", "normal");
+            doc.text(`${dateStr}`, 80, 92);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Received From:", 28, 104);
+            doc.setFont("helvetica", "normal");
+            doc.text(`${donorName}`, 80, 104);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Designated Fund:", 28, 116);
+            doc.setFont("helvetica", "normal");
+            doc.text(`${purpose}`, 80, 116);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Contribution Amount:", 28, 130);
+            doc.setTextColor(6, 78, 59);
+            doc.setFontSize(13);
+            doc.text(`LKR ${Number(amountLkr).toLocaleString()}  (Approx. USD $${usdVal})`, 80, 130);
+
+            // Footer
+            doc.setTextColor(100, 116, 139);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "italic");
+            doc.text("Thank you for partnering with New Harvest Foundation in serving communities across Sri Lanka.", 20, 160);
+            doc.text("This is an electronically generated cloud ledger receipt. No physical signature required.", 20, 167);
+
+            doc.save(`NHF_Official_Receipt_${txId}.pdf`);
+        }
+
+        async function submitPublicDonation(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-pub-donate');
+            btn.disabled = true;
+            btn.innerText = "Syncing to Cloud...";
+
+            const name = document.getElementById('pub-don-name').value;
+            const phone = document.getElementById('pub-don-phone').value;
+            const amount = Number(document.getElementById('pub-don-amount').value);
+            const purpose = document.getElementById('pub-don-purpose').value;
+            const today = new Date().toISOString().split('T')[0];
+            const desc = `Partner Contribution: ${name} (${phone}) — ${purpose}`;
+
+            const { data, error } = await supabaseClient
+                .from('transactions')
+                .insert([{ tx_date: today, description: desc, type: 'Income', amount: amount }])
+                .select();
+
+            btn.disabled = false;
+            btn.innerText = translations[currentLang].btnSubmitDonation;
+
+            if (!error && data && data[0]) {
+                generateOfficialPdfReceipt(data[0].id, name, amount, purpose, today);
+                e.target.reset();
+                fetchCloudData();
+                alert(currentLang === 'en' ? "Contribution saved to Cloud & Official PDF Receipt downloaded!" : "පරිත්‍යාගය Cloud පද්ධතියට සුරැකී නිල PDF රිසිට්පත බාගත විය!");
+            } else {
+                alert("Error saving to cloud: " + (error ? error.message : "Unknown"));
+            }
+        }
+
+        async function addContact(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('cont-name').value,
+                phone: document.getElementById('cont-phone').value,
+                address: document.getElementById('cont-address').value,
+                group_name: document.getElementById('cont-group').value,
+                birthday: document.getElementById('cont-bday').value
+            };
+            await supabaseClient.from('contacts').insert([payload]);
+            e.target.reset();
+            fetchCloudData();
+        }
+
+        async function addInventoryItem(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('inv-name').value,
+                qty: Number(document.getElementById('inv-qty').value),
+                cost: Number(document.getElementById('inv-cost').value)
+            };
+            await supabaseClient.from('inventory').insert([payload]);
+            e.target.reset();
+            fetchCloudData();
+        }
+
+        async function restockItem(id, addQty) {
+            const item = appData.inventory.find(i => i.id === id);
+            if (item) {
+                await supabaseClient.from('inventory').update({ qty: item.qty + addQty }).eq('id', id);
+                fetchCloudData();
+            }
+        }
+
+        async function createDispatch(e) {
+            e.preventDefault();
+            const contactId = Number(document.getElementById('disp-contact').value);
+            const itemId = Number(document.getElementById('disp-item').value);
+            const courier = document.getElementById('disp-courier').value;
+            const tracking = document.getElementById('disp-tracking').value;
+            const senderPhone = document.getElementById('disp-sender-phone').value;
+            const today = new Date().toISOString().split('T')[0];
+
+            const invItem = appData.inventory.find(i => i.id === itemId);
+            if (invItem && invItem.qty > 0) {
+                await supabaseClient.from('inventory').update({ qty: invItem.qty - 1 }).eq('id', itemId);
+            }
+
+            const { data } = await supabaseClient.from('dispatches').insert([{
+                tracking, contact_id: contactId, item_id: itemId, courier,
+                sender_phone: senderPhone, status: 'Dispatched', dispatch_date: today
+            }]).select();
+
+            e.target.reset();
+            document.getElementById('disp-sender-phone').value = "070 746 1026";
+            await fetchCloudData();
+            if (data && data[0]) openLabelModal(data[0].id);
+        }
+        async function toggleDispatchStatus(id) {
+            const d = appData.dispatches.find(x => x.id === id);
+            if (d) {
+                const nextStatus = d.status === "Delivered" ? "In Transit" : "Delivered";
+                await supabaseClient.from('dispatches').update({ status: nextStatus }).eq('id', id);
+                fetchCloudData();
+            }
+        }
+
+        function sendWhatsAppNotice(id) {
+            const d = appData.dispatches.find(x => x.id === id);
+            const c = appData.contacts.find(x => x.id === d.contact_id);
+            const item = appData.inventory.find(x => x.id === d.item_id);
+            if (!c) return;
+            let cleanPhone = c.phone.replace(/\D/g, '');
+            if (cleanPhone.startsWith('0')) cleanPhone = '94' + cleanPhone.substring(1);
+            const msg = `Greetings from *New Harvest Foundation* (Colombo 04, Sri Lanka)!%0A%0AYour care parcel (${item ? item.name : 'Gift Package'}) has been dispatched via *${d.courier}*.%0A*Waybill / Tracking No:* ${d.tracking}%0A%0AWarm blessings!`;
+            window.open(`https://wa.me{cleanPhone}?text=${msg}`, '_blank');
+        }
+
+        async function addTransaction(e) {
+            e.preventDefault();
+            await supabaseClient.from('transactions').insert([{
+                tx_date: new Date().toISOString().split('T')[0],
+                description: document.getElementById('tx-desc').value,
+                type: document.getElementById('tx-type').value,
+                amount: Number(document.getElementById('tx-amount').value)
+            }]);
+            e.target.reset();
+            fetchCloudData();
+        }
+
+        function exportFinancialCSV() {
+            let csv = "Receipt_ID,Date,Narration,Type,Amount_LKR,Amount_USD\n";
+            appData.transactions.forEach(t => {
+                const usd = (Number(t.amount) / USD_RATE).toFixed(2);
+                csv += `NHF-REC-${t.id},"${t.tx_date}","${String(t.description).replace(/"/g, '""')}","${t.type}",${t.amount},${usd}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `NHF_Cloud_Audit_Ledger_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        function openLabelModal(dispatchId) {
+            const d = appData.dispatches.find(x => x.id === dispatchId);
+            if (!d) return;
+            const c = appData.contacts.find(x => x.id === d.contact_id) || { name: "Recipient", phone: "", address: "" };
+            const item = appData.inventory.find(x => x.id === d.item_id) || { name: "Gift Parcel" };
+
+            document.getElementById('lbl-print-courier').innerText = `${d.courier} • ${d.tracking}`;
+            document.getElementById('lbl-print-sender-phone').innerText = d.sender_phone || "070 746 1026";
+            document.getElementById('lbl-print-rec-name').innerText = c.name;
+            document.getElementById('lbl-print-rec-phone').innerText = c.phone;
+            document.getElementById('lbl-print-rec-addr').innerText = c.address;
+            document.getElementById('lbl-print-item').innerText = item.name;
+            document.getElementById('lbl-print-date').innerText = d.dispatch_date;
+
+            const modal = document.getElementById('label-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLabelModal() {
+            const modal = document.getElementById('label-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function renderAll() {
+            let income = 0, expense = 0;
+            appData.transactions.forEach(t => {
+                if (t.type === 'Income') income += Number(t.amount);
+                else expense += Number(t.amount);
+            });
+            const netFunds = income - expense;
+            const totalStock = appData.inventory.reduce((sum, item) => sum + Number(item.qty), 0);
+
+            document.getElementById('dash-net-funds').innerText = formatMoney(netFunds);
+            document.getElementById('dash-total-dispatches').innerText = appData.dispatches.length;
+            document.getElementById('dash-total-contacts').innerText = appData.contacts.length;
+            document.getElementById('dash-total-stock').innerText = totalStock;
+
+            document.getElementById('dash-birthday-list').innerHTML = appData.contacts.map(c => `
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                    <div>
+                        <p class="font-bold text-slate-800 text-sm">${c.name} <span class="text-xs font-normal text-slate-400">(${c.group_name})</span></p>
+                        <p class="text-xs text-slate-500">🎂 ${c.birthday || 'Not Set'} • 📞 ${c.phone}</p>
+                    </div>
+                    <button onclick="switchErpTab('dispatch')" class="text-xs bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-lg hover:bg-amber-200 transition">Dispatch Gift</button>
+                </div>
+            `).join('');
+
+            document.getElementById('dash-recent-dispatches').innerHTML = appData.dispatches.slice(0, 4).map(d => {
+                const c = appData.contacts.find(x => x.id === d.contact_id) || { name: "Unknown" };
+                return `
+                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100">
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">${c.name}</p>
+                            <p class="text-xs text-slate-500 font-mono">${d.courier}: #${d.tracking}</p>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${d.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${d.status}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('disp-contact').innerHTML = appData.contacts.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+            document.getElementById('disp-item').innerHTML = appData.inventory.map(i => `<option value="${i.id}">${i.name} (Stock: ${i.qty})</option>`).join('');
+
+            document.getElementById('dispatch-table-body').innerHTML = appData.dispatches.map(d => {
+                const c = appData.contacts.find(x => x.id === d.contact_id) || { name: "Unknown" };
+                const item = appData.inventory.find(x => x.id === d.item_id) || { name: "Gift" };
+                return `
+                    <tr>
+                        <td class="py-3 px-2 font-mono font-bold text-xs">${d.tracking}<br><span class="text-[10px] font-sans font-normal text-slate-400">${d.courier}</span></td>
+                        <td class="py-3 px-2 font-semibold">${c.name}</td>
+                        <td class="py-3 px-2 text-slate-600">${item.name}</td>
+                        <td class="py-3 px-2">
+                            <button onclick="toggleDispatchStatus(${d.id})" class="text-xs font-bold px-2.5 py-1 rounded-full ${d.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${d.status}</button>
+                        </td>
+                        <td class="py-3 px-2 text-right space-x-1">
+                            <button onclick="openLabelModal(${d.id})" class="bg-slate-900 text-white text-xs px-2.5 py-1.5 rounded-lg hover:bg-slate-700">🖨️ Waybill</button>
+                            <button onclick="sendWhatsAppNotice(${d.id})" class="bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg hover:bg-emerald-500">💬 WhatsApp</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('contacts-table-body').innerHTML = appData.contacts.map(c => `
+                <tr>
+                    <td class="py-3 px-2 font-bold">${c.name}</td>
+                    <td class="py-3 px-2 font-mono text-xs">${c.phone}</td>
+                    <td class="py-3 px-2 text-xs text-slate-600 whitespace-pre-line">${c.address}</td>
+                    <td class="py-3 px-2"><span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-xs font-semibold">${c.group_name}</span></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('inventory-table-body').innerHTML = appData.inventory.map(i => `
+                <tr>
+                    <td class="py-3 px-2 font-bold">${i.name}</td>
+                    <td class="py-3 px-2"><span class="font-bold ${i.qty < 10 ? 'text-red-600' : 'text-emerald-700'}">${i.qty} units</span></td>
+                    <td class="py-3 px-2 text-slate-600 font-mono text-xs">${formatMoney(i.cost)}</td>
+                    <td class="py-3 px-2 text-right"><button onclick="restockItem(${i.id}, 10)" class="bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold px-3 py-1 rounded-lg">+10 Stock</button></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('accounting-table-body').innerHTML = appData.transactions.map(t => `
+                <tr>
+                    <td class="py-3 px-2 text-xs text-slate-500 font-mono">${t.tx_date}</td>
+                    <td class="py-3 px-2 font-medium">${t.description}</td>
+                    <td class="py-3 px-2"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${t.type === 'Income' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${t.type}</span></td>
+                    <td class="py-3 px-2 text-right font-mono font-bold ${t.type === 'Income' ? 'text-emerald-700' : 'text-red-600'}">${t.type === 'Income' ? '+' : '-'} ${formatMoney(t.amount)}</td>
+                    <td class="py-3 px-2 text-right">${t.type === 'Income' ? `<button onclick="generateOfficialPdfReceipt(${t.id}, '${String(t.description).replace(/'/g, "\\'")}', ${t.amount}, 'Foundation Fund', '${t.tx_date}')" class="bg-amber-100 text-amber-950 hover:bg-amber-200 text-xs font-bold px-2.5 py-1 rounded-lg">📄 PDF</button>` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        fetchCloudData();
+    </script>
+</body>
+</html>
