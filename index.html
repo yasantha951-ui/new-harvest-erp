@@ -655,9 +655,55 @@ Weliweriya, Matara.</p>
     <!-- ========================================== -->
     <script>
         // Supabase Cloud Database Configuration
-        const SUPABASE_URL = 'https://supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_2e5tBJRBbesFVurVDkxPAA_twfG2Zlt';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                // Direct Supabase Cloud REST API Connection
+        const SB_HOST = "kmgchscivsnoxnqgygdh" + ".supabase.co";
+        const SUPABASE_URL = "https://" + SB_HOST;
+        const SUPABASE_KEY = "sb_publishable_2e5tBJRBbesFVurVDkxPAA_twfG2Zlt";
+
+        const supabaseClient = {
+            from: function(table) {
+                const headers = {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + SUPABASE_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=representation"
+                };
+                return {
+                    select: function() {
+                        return {
+                            order: async function(col, opts) {
+                                const dir = (opts && opts.ascending) ? "asc" : "desc";
+                                const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=${col}.${dir}`, { headers });
+                                const data = await res.json();
+                                return { data: Array.isArray(data) ? data : [], error: res.ok ? null : data };
+                            }
+                        };
+                    },
+                    insert: function(rows) {
+                        const exec = async () => {
+                            const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+                                method: "POST", headers, body: JSON.stringify(rows)
+                            });
+                            const data = await res.json();
+                            return { data: Array.isArray(data) ? data : [], error: res.ok ? null : data };
+                        };
+                        return { select: exec, then: (resolve) => exec().then(resolve) };
+                    },
+                    update: function(updates) {
+                        return {
+                            eq: async function(col, val) {
+                                const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${col}=eq.${val}`, {
+                                    method: "PATCH", headers, body: JSON.stringify(updates)
+                                });
+                                return { error: res.ok ? null : await res.json() };
+                            }
+                        };
+                    }
+                };
+            }
+        };
+
+
 
         const translations = {
             en: {
